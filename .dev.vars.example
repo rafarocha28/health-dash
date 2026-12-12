@@ -1,0 +1,4 @@
+# Copie para .dev.vars para desenvolvimento local (nunca commitar .dev.vars)
+INGEST_API_KEY=dev-ingest-key-troque-em-producao
+DASH_PASSWORD=dev-senha-troque-em-producao
+SESSION_SECRET=dev-session-secret-troque-em-producao-com-32-chars

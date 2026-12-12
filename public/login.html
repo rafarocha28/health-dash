@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Entrar · Painel de Saúde</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300..500&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="auth-sheet">
+    <div class="hero-tear auth-hero">
+      <canvas id="sky-tear-canvas" aria-hidden="true"></canvas>
+      <div class="hero-nav">
+        <div class="brand-box" style="min-width: auto; padding-right: 16px;">
+          <div class="brand-left">
+            <span class="brand-glyph" aria-hidden="true"></span>
+            <span class="brand-name">Saúde</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-bottom">
+        <span class="hero-meta">Apple Health · Privado</span>
+      </div>
+    </div>
+
+    <section class="auth-body">
+      <h1 style="margin: 0 0 6px; font-size: 2rem;">Painel de Saúde</h1>
+      <p style="margin: 0 0 20px; color: var(--muted);">Informe sua senha para acessar seus indicadores.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+        </div>
+        <p id="err" class="error-msg hidden"></p>
+        <button class="btn primary" type="submit" style="width: 100%;">Entrar</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/sky-tear.js"></script>
+  <script>
+    const savedTheme = localStorage.getItem("hd_theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+    const form = document.getElementById("login-form");
+    const err = document.getElementById("err");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      err.classList.add("hidden");
+      const password = document.getElementById("password").value;
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) {
+        location.href = "/";
+      } else {
+        const data = await res.json().catch(() => ({}));
+        err.textContent = data.error || "Falha ao autenticar.";
+        err.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>

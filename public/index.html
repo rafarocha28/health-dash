@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Saúde">
+  <title>Painel de Saúde</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300..500&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="sheet">
+    <header class="hero-tear">
+      <canvas id="sky-tear-canvas" aria-hidden="true"></canvas>
+
+      <div class="hero-nav">
+        <div class="brand-box">
+          <div class="brand-left">
+            <span class="brand-glyph" aria-hidden="true"></span>
+            <span class="brand-name">Saúde</span>
+          </div>
+          <button class="theme-square" id="btn-theme" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">◐</button>
+        </div>
+
+        <div class="hero-actions" id="owner-actions">
+          <button class="hero-link" id="btn-share" type="button">Link p/ médico</button>
+          <button class="hero-link" id="btn-logout" type="button">Sair</button>
+          <button class="btn ghost-hero" id="btn-manual" type="button">+ Lançar</button>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <h1 class="hero-title">Telemetria &amp; Recuperação</h1>
+        <span class="hero-meta" id="kicker">Apple Health</span>
+      </div>
+
+      <span class="tear-hint" id="tear-hint">Mova o cursor para rasgar o céu</span>
+    </header>
+
+    <div class="content">
+      <div class="controls-bar" id="owner-controls">
+        <div class="tab-bar" id="period-tabs" role="tablist" aria-label="Período">
+          <div class="tab-slab" id="tab-slab"></div>
+          <button class="tab-btn" type="button" data-days="7" role="tab">1 sem</button>
+          <button class="tab-btn" type="button" data-days="14" role="tab">14 dias</button>
+          <button class="tab-btn active" type="button" data-days="30" role="tab" aria-selected="true">30 dias</button>
+          <button class="tab-btn" type="button" data-days="90" role="tab">90 dias</button>
+          <button class="tab-btn" type="button" data-days="custom" role="tab">Período</button>
+        </div>
+
+        <form class="custom-range hidden" id="custom-range-form">
+          <label for="r-from">De</label>
+          <input id="r-from" type="date" required>
+          <label for="r-to">Até</label>
+          <input id="r-to" type="date" required>
+          <button class="btn primary sm" type="submit" style="height: 40px; padding: 0 16px;">Aplicar</button>
+        </form>
+
+        <span class="hero-meta" style="color: var(--muted); text-shadow: none;" id="subtitle">Indicadores noturnos · linhas de base · registros manuais</span>
+      </div>
+
+      <div id="share-banner" class="banner hidden"></div>
+
+      <section class="tiles" id="tiles"></section>
+
+      <section class="grid">
+        <div class="card">
+          <div class="head"><h2>Frequência cardíaca no sono</h2><div class="head-right"><span class="sub" id="sub-hr">mediana ≤100 bpm · 22h–6h45</span><button class="btn-expand" type="button" data-expand-chart="c-hr" title="Ampliar gráfico" aria-label="Ampliar gráfico de frequência cardíaca">⤢</button></div></div>
+          <div class="chartbox"><canvas id="c-hr"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Variabilidade cardíaca (VFC)</h2><div class="head-right"><span class="sub" id="sub-hrv">SDNN médio no dia</span><button class="btn-expand" type="button" data-expand-chart="c-hrv" title="Ampliar gráfico" aria-label="Ampliar gráfico de VFC">⤢</button></div></div>
+          <div class="chartbox"><canvas id="c-hrv"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Temperatura</h2><div class="head-right"><span class="sub" id="sub-temp">pulso noturno + termômetro</span><button class="btn-expand" type="button" data-expand-chart="c-temp" title="Ampliar gráfico" aria-label="Ampliar gráfico de temperatura">⤢</button></div></div>
+          <div class="chartbox"><canvas id="c-temp"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Oxigenação noturna (SpO2)</h2><div class="head-right"><span class="sub">média e mínima · 22h–7h30</span><button class="btn-expand" type="button" data-expand-chart="c-spo2" title="Ampliar gráfico" aria-label="Ampliar gráfico de SpO2">⤢</button></div></div>
+          <div class="chartbox"><canvas id="c-spo2"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Frequência respiratória no sono</h2><div class="head-right"><span class="sub" id="sub-rr">média e pico</span><button class="btn-expand" type="button" data-expand-chart="c-rr" title="Ampliar gráfico" aria-label="Ampliar gráfico de frequência respiratória">⤢</button></div></div>
+          <div class="chartbox"><canvas id="c-rr"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Duração do sono</h2><div class="head-right"><span class="sub">horas dormindo por noite</span><button class="btn-expand" type="button" data-expand-chart="c-sleep" title="Ampliar gráfico" aria-label="Ampliar gráfico de sono">⤢</button></div></div>
+          <div class="chartbox"><canvas id="c-sleep"></canvas></div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <div class="head"><h2>Noite a noite</h2><span class="sub">últimos 21 registros</span></div>
+          <div class="tablewrap">
+            <table id="tbl"></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Registros manuais</h2><span class="sub">peso · medicação · PA · temperatura · notas</span></div>
+          <ul class="list" id="manual-list"></ul>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <p id="foot-baselines">FC sono = mediana ≤100 bpm (22h–6h45, manhã seguinte) · SpO2/FR 22h–7h30.</p>
+        <p>Acompanhamento pessoal · não substitui avaliação médica.</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal de lançamento manual -->
+  <dialog id="dlg-manual">
+    <div class="modal-head">
+      <h2>Novo registro manual</h2>
+      <button class="btn sm" type="button" onclick="document.getElementById('dlg-manual').close()">Fechar</button>
+    </div>
+    <form id="manual-form">
+      <div class="row2">
+        <div class="field">
+          <label for="m-kind">Tipo</label>
+          <select id="m-kind" required>
+            <option value="weight">Peso (kg)</option>
+            <option value="medication">Medicação (mg)</option>
+            <option value="body_temp">Temperatura (°C)</option>
+            <option value="bp">Pressão arterial (mmHg)</option>
+            <option value="note">Nota clínica</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m-ts">Data e hora</label>
+          <input id="m-ts" type="datetime-local" required>
+        </div>
+      </div>
+      <div class="row2" id="m-values-row">
+        <div class="field">
+          <label for="m-val" id="m-val-lbl">Valor</label>
+          <input id="m-val" type="number" step="0.1" required>
+        </div>
+        <div class="field hidden" id="m-val2-wrap">
+          <label for="m-val2">Diastólica</label>
+          <input id="m-val2" type="number" step="1">
+        </div>
+      </div>
+      <div class="field">
+        <label for="m-notes">Observação (opcional)</label>
+        <textarea id="m-notes" rows="2" placeholder="Ex.: jejum, pós-almoço, sintomas..."></textarea>
+      </div>
+      <p id="m-err" class="error-msg hidden"></p>
+      <button class="btn primary" type="submit" style="width: 100%;">Salvar</button>
+    </form>
+  </dialog>
+
+  <!-- Modal de link temporário para médico -->
+  <dialog id="dlg-share">
+    <div class="modal-head">
+      <h2>Link temporário para médico</h2>
+      <button class="btn sm" type="button" onclick="document.getElementById('dlg-share').close()">Fechar</button>
+    </div>
+    <p style="color: var(--muted); font-size: 14px; margin: 0 0 14px;">Gera um link somente-leitura com validade configurável (padrão 24h) e revogação imediata.</p>
+    <form id="share-form">
+      <div class="field">
+        <label for="s-label">Identificação</label>
+        <input id="s-label" type="text" value="Consulta médica" maxlength="80">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="s-ttl">Validade (horas)</label>
+          <input id="s-ttl" type="number" min="1" max="720" value="24" required>
+        </div>
+        <div class="field">
+          <label for="s-days">Janela de dados (dias)</label>
+          <input id="s-days" type="number" min="7" max="365" value="30" required>
+        </div>
+      </div>
+      <button class="btn primary" type="submit" style="width: 100%;">Gerar link</button>
+    </form>
+
+    <div id="share-result" class="share-box hidden">
+      <div style="font-weight: 600; margin-bottom: 6px;">Link gerado:</div>
+      <div id="share-url" style="margin-bottom: 10px;"></div>
+      <button class="btn sm primary" type="button" id="btn-copy-share">Copiar link</button>
+    </div>
+
+    <div style="margin-top: 18px;">
+      <h3 style="font-size: 1rem; margin: 0 0 8px;">Links ativos</h3>
+      <ul class="list" id="shares-list"></ul>
+    </div>
+  </dialog>
+
+  <!-- Modal de gráfico ampliado -->
+  <dialog id="dlg-chart" class="chart-dialog">
+    <div class="modal-head">
+      <div>
+        <h2 id="dlg-chart-title">Gráfico</h2>
+        <div id="dlg-chart-sub" style="font-size: 13px; color: var(--muted); margin-top: 2px;"></div>
+      </div>
+      <button class="btn sm" type="button" id="btn-close-chart">Fechar</button>
+    </div>
+    <div class="chartbox-modal"><canvas id="c-modal"></canvas></div>
+  </dialog>
+
+  <script src="/sky-tear.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

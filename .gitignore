@@ -1,0 +1,36 @@
+# Dependências e artefatos de build/runtime
+node_modules/
+.wrangler/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets e config local com IDs da conta (NUNCA commitar)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+wrangler.jsonc
+
+# Dados privados do Apple Health (NUNCA commitar)
+data/
+exportar.zip
+exportar.xml
+export.zip
+export.xml
+export_cda.xml
+electrocardiograms/
+workout-routes/
+_analysis/
+_tmp_extract/
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
